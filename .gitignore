@@ -1,3 +1,7 @@
+# ── Snapshots y backups (datos reales del negocio) ────────────────────────────
+snapshot-*.json
+joda-parfums-backup-*.json
+
 # ── Dependencias ──────────────────────────────────────────────────────────────
 node_modules/
 

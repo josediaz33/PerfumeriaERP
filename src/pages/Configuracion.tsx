@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getConfig, setConfig } from '../db/db'
 import type { Category, CategoryType } from '../db/types'
 import { compressImage, blobToBase64, base64ToBlob, createObjectURL } from '../lib/images'
+import { downloadSnapshot } from '../lib/exportSnapshot'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Button } from '../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
@@ -262,6 +263,16 @@ export function Configuracion() {
     URL.revokeObjectURL(url)
   }
 
+  async function exportSnapshot() {
+    try {
+      const { counts } = await downloadSnapshot()
+      const total = Object.values(counts).reduce((s, n) => s + n, 0)
+      alert(`Snapshot exportado: ${total} registros en ${Object.keys(counts).length} tablas.`)
+    } catch (error) {
+      alert(`No se pudo exportar el snapshot: ${error instanceof Error ? error.message : error}`)
+    }
+  }
+
   async function importData(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -481,6 +492,15 @@ export function Configuracion() {
             <Button className="w-full" variant="secondary" icon={<Download size={15} />} onClick={exportData}>
               Exportar backup completo
             </Button>
+            <div>
+              <Button className="w-full" variant="secondary" icon={<Download size={15} />} onClick={exportSnapshot}>
+                Exportar snapshot
+              </Button>
+              <p className="text-xs text-gray-400 mt-1">
+                Copia completa para la migración al sistema nuevo. No modifica datos ni sirve para «Importar backup».
+                Contiene datos de clientes: guardalo en un lugar privado. No incluye el PIN ni el token de GitHub.
+              </p>
+            </div>
             <div>
               <p className="text-sm font-medium text-gray-700 mb-1">Importar backup</p>
               <label className="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-violet-400 hover:bg-violet-50 transition-colors text-sm text-gray-500 hover:text-violet-600">
