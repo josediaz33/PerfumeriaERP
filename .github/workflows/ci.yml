@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, v2]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Test + typecheck + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # El repo arrastra errores previos de tsc y eslint en otras páginas: se revisa solo lo del snapshot
+      - run: npm run typecheck:snapshot
+      - run: npx eslint src/lib/exportSnapshot.ts src/lib/exportSnapshot.test.ts
+      - run: npx vite build
